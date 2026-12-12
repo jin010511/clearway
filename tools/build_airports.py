@@ -24,9 +24,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_SRC = os.path.join(ROOT, "data-src")
 OUT = os.path.join(ROOT, "docs", "app", "data", "airports.json")
 
+# Only fields that publish both an NWS observation and a TAF: the release policy requires a
+# forecast, so an airport without one would be a permanent HOLD and teach a judge nothing.
 AIRPORTS = [
-    "KBFI", "KPDX", "KSEA", "KPAE", "KTIW", "KOLM", "KSLE", "KEUG",
-    "KHIO", "KUAO", "KYKM", "KRNT", "KPLU", "KCLS", "KSHN", "KBVS",
+    "KBFI", "KPDX", "KSEA", "KPAE", "KOLM", "KSLE", "KEUG", "KHIO", "KUAO", "KYKM",
 ]
 
 URLS = {
@@ -82,7 +83,10 @@ def build(offline: bool):
                     "scheduled_service": row["scheduled_service"] == "yes",
                     "iata": row["iata_code"],
                     "gps_code": row["gps_code"],
-                    "taf_location": (row["iata_code"] or row["ident"][1:] or row["ident"])[:3].upper(),
+                    # NWS publishes TAFs under the FAA location id, which is the ICAO
+                    # identifier without its leading K for these airports (KBVS -> BVS),
+                    # not the IATA code (KBVS's IATA code is MVW).
+                    "taf_location": (row["ident"][1:] if row["ident"].startswith("K") and len(row["ident"]) == 4 else row["ident"])[:3].upper(),
                     "runways": [],
                 }
 
