@@ -11,7 +11,7 @@ Entries are judged asynchronously 1–8 Jan 2027 on the published rubric.
 | Tagline / elevator pitch | A release desk for regional air cargo: ten agents read live weather, runways, performance, fuel, duty and airworthiness, an orchestrator joins their findings into one verdict, and every verdict carries a trace anyone can re-verify offline. |
 | "Try it out" link | https://jin010511.github.io/clearway/ |
 | GitHub repo | https://github.com/jin010511/clearway |
-| Video demo link | *(YouTube, public — filled in once he uploads `demo/clearway-demo-1080p.mp4`)* |
+| Video demo link | *(YouTube, public — 우pload pending; file: `demo/clearway-demo-1080p.mp4`, 2:50, 1080p, English narration + burned-in captions)* |
 | Built with | JavaScript (ES modules, no framework, no build step), Node.js (test suite), HTML/CSS, NWS `api.weather.gov` (observations, TAF, alerts), OurAirports runway data, NOAA solar position, SHA-256 (WebCrypto), logistic regression trained in the browser, OpenAI-compatible language model endpoint (text.pollinations.ai), Playwright + ffmpeg + gTTS (demo video) |
 | Category / themes | Machine Learning/AI, Web |
 
@@ -83,8 +83,20 @@ javascript, es-modules, nodejs, html, css, nws-api, ourairports, webcrypto, logi
 - Architecture: https://github.com/jin010511/clearway/blob/main/docs/ARCHITECTURE.md
 - Demo walkthrough script: https://github.com/jin010511/clearway/blob/main/docs/DEMO-SCRIPT.md
 
+## Artifacts shipped with the entry
+
+| File | What it is |
+| --- | --- |
+| `demo/clearway-demo-1080p.mp4` | 1920×1080, 30 fps, 2 min 50 s, English narration, burned-in captions, recorded from the live site |
+| `demo/media/thumbnail-3x2.png` | 1300×867 Devpost thumbnail (uploaded) |
+| `demo/media/01-hold-findings.png` … `07-phone.png` | gallery screenshots from live runs (3 uploaded) |
+| `demo/media/Clearway-architecture-summary.pdf` | 3-page architecture & setup summary |
+| `demo/media/live-trace-sample.json` | a trace from a run against live NWS data, re-verifiable in the Trace tab |
+| `demo/media/test-run.log` | the 36-test run |
+| `demo/media/Clearway-submission-attachments.zip` | the four files above plus README and docs, uploaded to Devpost "Additional info" |
+
 ## Notes for the submission
 
 - One entrant (solo), no team members to add.
 - Everything in the repository was written inside the submission window (2026-12-12). Third-party components are NWS data (public domain), OurAirports data (public domain), the public language-model endpoint, Playwright/ffmpeg/gTTS used only to make the video — all credited in the README's data table.
-- Benchmarks quoted in the video and README are the actual measured values from the runs shown: tool calls per run, wall time, and the model's holdout AUC (0.696) from the in-page training run.
+- Benchmarks quoted in the video and README are the actual measured values from the runs shown: 8–9 tool calls per run, 1.5–6.8 s wall time, and the regression's holdout AUC from the in-page training run (shown on the Method tab and in every trace).
