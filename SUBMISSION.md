@@ -11,7 +11,7 @@ Entries are judged asynchronously 1–8 Jan 2027 on the published rubric.
 | Tagline / elevator pitch | A release desk for regional air cargo: ten agents read live weather, runways, performance, fuel, duty and airworthiness, an orchestrator joins their findings into one verdict, and every verdict carries a trace anyone can re-verify offline. |
 | "Try it out" link | https://jin010511.github.io/clearway/ |
 | GitHub repo | https://github.com/jin010511/clearway |
-| Video demo link | *(YouTube, public — 우pload pending; file: `demo/clearway-demo-1080p.mp4`, 2:50, 1080p, English narration + burned-in captions)* |
+| Video demo link | *(YouTube, public — upload pending; file: `demo/clearway-demo-1080p.mp4`, 2:50, 1080p, English narration + burned-in captions)* |
 | Built with | JavaScript (ES modules, no framework, no build step), Node.js (test suite), HTML/CSS, NWS `api.weather.gov` (observations, TAF, alerts), OurAirports runway data, NOAA solar position, SHA-256 (WebCrypto), logistic regression trained in the browser, OpenAI-compatible language model endpoint (text.pollinations.ai), Playwright + ffmpeg + gTTS (demo video) |
 | Category / themes | Machine Learning/AI, Web |
 
