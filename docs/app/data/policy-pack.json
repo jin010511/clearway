@@ -1,0 +1,38 @@
+{
+ "version": "policy-2026.12.1",
+ "name": "Cascade Air Cargo — release policy (demo pack)",
+ "note": "Editable policy pack. Every threshold the engine applies is here and is shown in the UI next to the finding it produced. These are one operator's demo limits, not regulations.",
+ "limits": {
+  "crosswindKt": 25,
+  "crosswindAdvisoryKt": 20,
+  "tailwindKt": 10,
+  "takeoffMargin": 0.15,
+  "landingMargin": 0.15,
+  "runwayUsableFraction": 0.9,
+  "minVisibilitySm": { "ifr": 0.75, "vfr": 3 },
+  "minCeilingFt": { "ifr": 300, "vfr": 1000 },
+  "observationMaxAgeMin": 90,
+  "tafMaxAgeMin": 480,
+  "fuelReserveMin": 45,
+  "taxiMin": 10,
+  "fuelMarginWarnFraction": 0.15,
+  "maxDutyHours": 10,
+  "minRestHours": 10,
+  "nightLandingsRequired": 3,
+  "nightCurrencyDays": 90,
+  "melExpiryWarnHours": 24,
+  "alertSeverityDeny": ["Extreme", "Severe"],
+  "alertSeverityReview": ["Moderate"],
+  "riskDissentProbability": 0.35,
+  "oodZScore": 3.0,
+  "weightBufferLb": 40
+ },
+ "performance": {
+  "densityAltitudeNote": "Density altitude uses the standard 120 ft per °C above ISA approximation.",
+  "takeoffNote": "Reference ground roll is scaled by +10%/1000 ft DA, (weight/MTOW)^2, −1.5%/kt headwind, a surface factor, then the policy takeoff margin. Screening only — not an AFM/POH figure.",
+  "landingNote": "Reference landing roll is scaled by +4%/1000 ft DA, weight ratio, −2%/kt headwind, surface factor, then the landing margin."
+ },
+ "fuel": {
+  "note": "Ground speed uses the reported surface wind resolved along the route — an approximation, not a winds-aloft forecast. Reserve is the policy 45-minute IFR reserve."
+ }
+}

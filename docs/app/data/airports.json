@@ -1,0 +1,1099 @@
+{
+ "source": {
+  "name": "OurAirports",
+  "url": "https://ourairports.com/data/",
+  "license": "Public domain",
+  "fetched": "2026-12-12",
+  "note": "Airport and runway records are reproduced unchanged apart from the derived taf_location field."
+ },
+ "airports": {
+  "KBFI": {
+   "ident": "KBFI",
+   "name": "King County International Airport - Boeing Field",
+   "type": "medium_airport",
+   "lat": 47.527042,
+   "lon": -122.29995,
+   "elevation_ft": 21.0,
+   "municipality": "Seattle",
+   "iso_region": "US-WA",
+   "scheduled_service": true,
+   "iata": "BFI",
+   "gps_code": "KBFI",
+   "taf_location": "BFI",
+   "runways": [
+    {
+     "ident": "14L/32R",
+     "length_ft": 3709.0,
+     "width_ft": 100.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "14L",
+       "heading_true": 150.0,
+       "threshold_elevation_ft": 21.0,
+       "displaced_threshold_ft": 250.0,
+       "latitude": 47.538025,
+       "longitude": -122.30748
+      },
+      {
+       "ident": "32R",
+       "heading_true": 330.0,
+       "threshold_elevation_ft": 21.0,
+       "displaced_threshold_ft": 375.0,
+       "latitude": 47.5292,
+       "longitude": -122.30002
+      }
+     ]
+    },
+    {
+     "ident": "14R/32L",
+     "length_ft": 10007.0,
+     "width_ft": 200.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "14R",
+       "heading_true": 150.0,
+       "threshold_elevation_ft": 17.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.540549,
+       "longitude": -122.311372
+      },
+      {
+       "ident": "32L",
+       "heading_true": 330.0,
+       "threshold_elevation_ft": 21.0,
+       "displaced_threshold_ft": 887.0,
+       "latitude": 47.516745,
+       "longitude": -122.291252
+      }
+     ]
+    }
+   ]
+  },
+  "KPDX": {
+   "ident": "KPDX",
+   "name": "Portland International Airport",
+   "type": "large_airport",
+   "lat": 45.588699,
+   "lon": -122.598,
+   "elevation_ft": 31.0,
+   "municipality": "Portland",
+   "iso_region": "US-OR",
+   "scheduled_service": true,
+   "iata": "PDX",
+   "gps_code": "KPDX",
+   "taf_location": "PDX",
+   "runways": [
+    {
+     "ident": "10L/28R",
+     "length_ft": 9825.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "10L",
+       "heading_true": 119.0,
+       "threshold_elevation_ft": 29.0,
+       "displaced_threshold_ft": 1290.0,
+       "latitude": 45.596537,
+       "longitude": -122.600062
+      },
+      {
+       "ident": "28R",
+       "heading_true": 299.0,
+       "threshold_elevation_ft": 29.0,
+       "displaced_threshold_ft": 540.0,
+       "latitude": 45.583428,
+       "longitude": -122.566444
+      }
+     ]
+    },
+    {
+     "ident": "10R/28L",
+     "length_ft": 11000.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "10R",
+       "heading_true": 119.0,
+       "threshold_elevation_ft": 22.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.595155,
+       "longitude": -122.62151
+      },
+      {
+       "ident": "28L",
+       "heading_true": 299.0,
+       "threshold_elevation_ft": 23.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.580515,
+       "longitude": -122.583901
+      }
+     ]
+    },
+    {
+     "ident": "3/21",
+     "length_ft": 6000.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "3",
+       "heading_true": 45.0,
+       "threshold_elevation_ft": 22.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.582405,
+       "longitude": -122.616856
+      },
+      {
+       "ident": "21",
+       "heading_true": 225.0,
+       "threshold_elevation_ft": 27.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.594064,
+       "longitude": -122.600255
+      }
+     ]
+    }
+   ]
+  },
+  "KSEA": {
+   "ident": "KSEA",
+   "name": "Seattle–Tacoma International Airport",
+   "type": "large_airport",
+   "lat": 47.447943,
+   "lon": -122.310276,
+   "elevation_ft": 433.0,
+   "municipality": "Seattle",
+   "iso_region": "US-WA",
+   "scheduled_service": true,
+   "iata": "SEA",
+   "gps_code": "KSEA",
+   "taf_location": "SEA",
+   "runways": [
+    {
+     "ident": "16C/34C",
+     "length_ft": 9426.0,
+     "width_ft": 150.0,
+     "surface": "PEM",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16C",
+       "heading_true": 180.0,
+       "threshold_elevation_ft": 430.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.463799,
+       "longitude": -122.310997
+      },
+      {
+       "ident": "34C",
+       "heading_true": 360.0,
+       "threshold_elevation_ft": 363.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.438,
+       "longitude": -122.310997
+      }
+     ]
+    },
+    {
+     "ident": "16L/34R",
+     "length_ft": 11901.0,
+     "width_ft": 150.0,
+     "surface": "PEM",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16L",
+       "heading_true": 180.0,
+       "threshold_elevation_ft": 432.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.463799,
+       "longitude": -122.307999
+      },
+      {
+       "ident": "34R",
+       "heading_true": 360.0,
+       "threshold_elevation_ft": 347.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.431198,
+       "longitude": -122.307999
+      }
+     ]
+    },
+    {
+     "ident": "16R/34L",
+     "length_ft": 8500.0,
+     "width_ft": 150.0,
+     "surface": "PEM",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16R",
+       "heading_true": 180.0,
+       "threshold_elevation_ft": 430.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.463799,
+       "longitude": -122.318001
+      },
+      {
+       "ident": "34L",
+       "heading_true": 360.0,
+       "threshold_elevation_ft": 363.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.440498,
+       "longitude": -122.318001
+      }
+     ]
+    },
+    {
+     "ident": "lower/high",
+     "length_ft": null,
+     "width_ft": null,
+     "surface": "",
+     "lighted": true,
+     "closed": true,
+     "ends": [
+      {
+       "ident": "lower",
+       "heading_true": null,
+       "threshold_elevation_ft": null,
+       "displaced_threshold_ft": 0,
+       "latitude": null,
+       "longitude": null
+      },
+      {
+       "ident": "high",
+       "heading_true": null,
+       "threshold_elevation_ft": null,
+       "displaced_threshold_ft": 0,
+       "latitude": null,
+       "longitude": null
+      }
+     ]
+    }
+   ]
+  },
+  "KPAE": {
+   "ident": "KPAE",
+   "name": "Seattle Paine Field International Airport",
+   "type": "medium_airport",
+   "lat": 47.9063,
+   "lon": -122.281998,
+   "elevation_ft": 606.0,
+   "municipality": "Everett",
+   "iso_region": "US-WA",
+   "scheduled_service": true,
+   "iata": "PAE",
+   "gps_code": "KPAE",
+   "taf_location": "PAE",
+   "runways": [
+    {
+     "ident": "11/29",
+     "length_ft": 4514.0,
+     "width_ft": 75.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": true,
+     "ends": [
+      {
+       "ident": "11",
+       "heading_true": 134.0,
+       "threshold_elevation_ft": 572.0,
+       "displaced_threshold_ft": 799.0,
+       "latitude": 47.9104,
+       "longitude": -122.287003
+      },
+      {
+       "ident": "29",
+       "heading_true": 314.0,
+       "threshold_elevation_ft": 600.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.901798,
+       "longitude": -122.274002
+      }
+     ]
+    },
+    {
+     "ident": "16L/34R",
+     "length_ft": 3004.0,
+     "width_ft": 75.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16L",
+       "heading_true": 180.0,
+       "threshold_elevation_ft": 597.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.906429,
+       "longitude": -122.271708
+      },
+      {
+       "ident": "34R",
+       "heading_true": 360.0,
+       "threshold_elevation_ft": 596.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.898197,
+       "longitude": -122.271619
+      }
+     ]
+    },
+    {
+     "ident": "16R/34L",
+     "length_ft": 9010.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16R",
+       "heading_true": 179.0,
+       "threshold_elevation_ft": 558.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.921343,
+       "longitude": -122.285874
+      },
+      {
+       "ident": "34L",
+       "heading_true": 359.0,
+       "threshold_elevation_ft": 579.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.896643,
+       "longitude": -122.285324
+      }
+     ]
+    }
+   ]
+  },
+  "KTIW": {
+   "ident": "KTIW",
+   "name": "Tacoma Narrows Airport",
+   "type": "medium_airport",
+   "lat": 47.267407,
+   "lon": -122.577295,
+   "elevation_ft": 294.0,
+   "municipality": "Tacoma",
+   "iso_region": "US-WA",
+   "scheduled_service": true,
+   "iata": "TIW",
+   "gps_code": "KTIW",
+   "taf_location": "TIW",
+   "runways": [
+    {
+     "ident": "17/35",
+     "length_ft": 5002.0,
+     "width_ft": 100.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "17",
+       "heading_true": 187.0,
+       "threshold_elevation_ft": 289.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.2747,
+       "longitude": -122.577004
+      },
+      {
+       "ident": "35",
+       "heading_true": 7.0,
+       "threshold_elevation_ft": 292.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.261135,
+       "longitude": -122.579335
+      }
+     ]
+    }
+   ]
+  },
+  "KOLM": {
+   "ident": "KOLM",
+   "name": "Olympia Regional Airport",
+   "type": "medium_airport",
+   "lat": 46.969399,
+   "lon": -122.903,
+   "elevation_ft": 209.0,
+   "municipality": "Olympia",
+   "iso_region": "US-WA",
+   "scheduled_service": true,
+   "iata": "OLM",
+   "gps_code": "KOLM",
+   "taf_location": "OLM",
+   "runways": [
+    {
+     "ident": "08/26",
+     "length_ft": 4157.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": false,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "08",
+       "heading_true": 104.0,
+       "threshold_elevation_ft": 206.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.971323,
+       "longitude": -122.907983
+      },
+      {
+       "ident": "26",
+       "heading_true": 284.0,
+       "threshold_elevation_ft": 204.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.968629,
+       "longitude": -122.891804
+      }
+     ]
+    },
+    {
+     "ident": "17/35",
+     "length_ft": 5500.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "17",
+       "heading_true": 191.0,
+       "threshold_elevation_ft": 196.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.976367,
+       "longitude": -122.902389
+      },
+      {
+       "ident": "35",
+       "heading_true": 11.0,
+       "threshold_elevation_ft": 203.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.961578,
+       "longitude": -122.906708
+      }
+     ]
+    }
+   ]
+  },
+  "KSLE": {
+   "ident": "KSLE",
+   "name": "Salem-Willamette Valley Airport/McNary Field",
+   "type": "medium_airport",
+   "lat": 44.9095,
+   "lon": -123.002998,
+   "elevation_ft": 214.0,
+   "municipality": "Salem",
+   "iso_region": "US-OR",
+   "scheduled_service": true,
+   "iata": "SLE",
+   "gps_code": "KSLE",
+   "taf_location": "SLE",
+   "runways": [
+    {
+     "ident": "13/31",
+     "length_ft": 5811.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "13",
+       "heading_true": 150.0,
+       "threshold_elevation_ft": 195.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.916900634765625,
+       "longitude": -123.00700378417969
+      },
+      {
+       "ident": "31",
+       "heading_true": 330.0,
+       "threshold_elevation_ft": 214.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.903099060058594,
+       "longitude": -122.99600219726562
+      }
+     ]
+    },
+    {
+     "ident": "16/34",
+     "length_ft": 5146.0,
+     "width_ft": 100.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16",
+       "heading_true": 181.0,
+       "threshold_elevation_ft": 196.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.916112,
+       "longitude": -123.003303
+      },
+      {
+       "ident": "34",
+       "heading_true": 1.0,
+       "threshold_elevation_ft": 211.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.901999,
+       "longitude": -123.003571
+      }
+     ]
+    }
+   ]
+  },
+  "KEUG": {
+   "ident": "KEUG",
+   "name": "Eugene Airport",
+   "type": "medium_airport",
+   "lat": 44.124599,
+   "lon": -123.211998,
+   "elevation_ft": 374.0,
+   "municipality": "Eugene",
+   "iso_region": "US-OR",
+   "scheduled_service": true,
+   "iata": "EUG",
+   "gps_code": "KEUG",
+   "taf_location": "EUG",
+   "runways": [
+    {
+     "ident": "03/21",
+     "length_ft": 5228.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": false,
+     "closed": true,
+     "ends": [
+      {
+       "ident": "03",
+       "heading_true": 47.0,
+       "threshold_elevation_ft": 369.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.11650085449219,
+       "longitude": -123.2249984741211
+      },
+      {
+       "ident": "21",
+       "heading_true": 227.0,
+       "threshold_elevation_ft": 364.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.12630081176758,
+       "longitude": -123.21099853515625
+      }
+     ]
+    },
+    {
+     "ident": "16L/34R",
+     "length_ft": 6000.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16L",
+       "heading_true": 179.0,
+       "threshold_elevation_ft": 363.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.132974,
+       "longitude": -123.202729
+      },
+      {
+       "ident": "34R",
+       "heading_true": 359.0,
+       "threshold_elevation_ft": 374.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.116517,
+       "longitude": -123.202485
+      }
+     ]
+    },
+    {
+     "ident": "16R/34L",
+     "length_ft": 8009.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16R",
+       "heading_true": 179.0,
+       "threshold_elevation_ft": 360.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.135398864746094,
+       "longitude": -123.21900177001953
+      },
+      {
+       "ident": "34L",
+       "heading_true": 359.0,
+       "threshold_elevation_ft": 366.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 44.11349868774414,
+       "longitude": -123.21900177001953
+      }
+     ]
+    }
+   ]
+  },
+  "KHIO": {
+   "ident": "KHIO",
+   "name": "Portland Hillsboro Airport",
+   "type": "medium_airport",
+   "lat": 45.540401,
+   "lon": -122.949997,
+   "elevation_ft": 208.0,
+   "municipality": "Portland",
+   "iso_region": "US-OR",
+   "scheduled_service": false,
+   "iata": "HIO",
+   "gps_code": "KHIO",
+   "taf_location": "HIO",
+   "runways": [
+    {
+     "ident": "02/20",
+     "length_ft": 3820.0,
+     "width_ft": 75.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "02",
+       "heading_true": 40.0,
+       "threshold_elevation_ft": 201.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.534038,
+       "longitude": -122.951963
+      },
+      {
+       "ident": "20",
+       "heading_true": 220.0,
+       "threshold_elevation_ft": 204.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.542113,
+       "longitude": -122.94246
+      }
+     ]
+    },
+    {
+     "ident": "13L/31R",
+     "length_ft": 3600.0,
+     "width_ft": 60.0,
+     "surface": "Asphalt",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "13L",
+       "heading_true": 144.0,
+       "threshold_elevation_ft": null,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.550014,
+       "longitude": -122.956533
+      },
+      {
+       "ident": "31R",
+       "heading_true": 324.0,
+       "threshold_elevation_ft": null,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.542069,
+       "longitude": -122.948192
+      }
+     ]
+    },
+    {
+     "ident": "13R/31L",
+     "length_ft": 6600.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "13R",
+       "heading_true": 144.0,
+       "threshold_elevation_ft": 196.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.549608,
+       "longitude": -122.959505
+      },
+      {
+       "ident": "31L",
+       "heading_true": 324.0,
+       "threshold_elevation_ft": 194.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.535,
+       "longitude": -122.944
+      }
+     ]
+    }
+   ]
+  },
+  "KUAO": {
+   "ident": "KUAO",
+   "name": "Aurora State Airport",
+   "type": "medium_airport",
+   "lat": 45.247100830078125,
+   "lon": -122.7699966430664,
+   "elevation_ft": 200.0,
+   "municipality": "Aurora",
+   "iso_region": "US-OR",
+   "scheduled_service": false,
+   "iata": "",
+   "gps_code": "KUAO",
+   "taf_location": "UAO",
+   "runways": [
+    {
+     "ident": "17/35",
+     "length_ft": 5003.0,
+     "width_ft": 100.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "17",
+       "heading_true": 187.0,
+       "threshold_elevation_ft": 196.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.25389862,
+       "longitude": -122.7689972
+      },
+      {
+       "ident": "35",
+       "heading_true": 7.0,
+       "threshold_elevation_ft": 196.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 45.24029922,
+       "longitude": -122.7710037
+      }
+     ]
+    }
+   ]
+  },
+  "KYKM": {
+   "ident": "KYKM",
+   "name": "Yakima Air Terminal McAllister Field",
+   "type": "medium_airport",
+   "lat": 46.56819916,
+   "lon": -120.5439987,
+   "elevation_ft": 1099.0,
+   "municipality": "Yakima",
+   "iso_region": "US-WA",
+   "scheduled_service": true,
+   "iata": "YKM",
+   "gps_code": "KYKM",
+   "taf_location": "YKM",
+   "runways": [
+    {
+     "ident": "04/22",
+     "length_ft": 3835.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "04",
+       "heading_true": 60.0,
+       "threshold_elevation_ft": 1073.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.563899993896484,
+       "longitude": -120.5479965209961
+      },
+      {
+       "ident": "22",
+       "heading_true": 240.0,
+       "threshold_elevation_ft": 1052.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.56919860839844,
+       "longitude": -120.53500366210938
+      }
+     ]
+    },
+    {
+     "ident": "09/27",
+     "length_ft": 7604.0,
+     "width_ft": 150.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "09",
+       "heading_true": 110.0,
+       "threshold_elevation_ft": 1095.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.572552,
+       "longitude": -120.559539
+      },
+      {
+       "ident": "27",
+       "heading_true": 290.0,
+       "threshold_elevation_ft": 1045.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.565399,
+       "longitude": -120.530998
+      }
+     ]
+    }
+   ]
+  },
+  "KRNT": {
+   "ident": "KRNT",
+   "name": "Renton Municipal Airport",
+   "type": "small_airport",
+   "lat": 47.4930992126,
+   "lon": -122.216003418,
+   "elevation_ft": 32.0,
+   "municipality": "Renton",
+   "iso_region": "US-WA",
+   "scheduled_service": false,
+   "iata": "RNT",
+   "gps_code": "KRNT",
+   "taf_location": "RNT",
+   "runways": [
+    {
+     "ident": "16/34",
+     "length_ft": 5382.0,
+     "width_ft": 200.0,
+     "surface": "ASPH-CONC-G",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16",
+       "heading_true": 174.0,
+       "threshold_elevation_ft": 24.0,
+       "displaced_threshold_ft": 300.0,
+       "latitude": 47.500482,
+       "longitude": -122.216878
+      },
+      {
+       "ident": "34",
+       "heading_true": 354.0,
+       "threshold_elevation_ft": 32.0,
+       "displaced_threshold_ft": 340.0,
+       "latitude": 47.485796,
+       "longitude": -122.214651
+      }
+     ]
+    }
+   ]
+  },
+  "KPLU": {
+   "ident": "KPLU",
+   "name": "Pierce County-Thun Field",
+   "type": "small_airport",
+   "lat": 47.103901,
+   "lon": -122.287003,
+   "elevation_ft": 538.0,
+   "municipality": "Puyallup",
+   "iso_region": "US-WA",
+   "scheduled_service": false,
+   "iata": "",
+   "gps_code": "KPLU",
+   "taf_location": "PLU",
+   "runways": [
+    {
+     "ident": "17/35",
+     "length_ft": 3651.0,
+     "width_ft": 60.0,
+     "surface": "ASPH-G",
+     "lighted": false,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "17",
+       "heading_true": 180.0,
+       "threshold_elevation_ft": 538.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.108898,
+       "longitude": -122.287003
+      },
+      {
+       "ident": "35",
+       "heading_true": null,
+       "threshold_elevation_ft": 536.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.098918,
+       "longitude": -122.287278
+      }
+     ]
+    }
+   ]
+  },
+  "KCLS": {
+   "ident": "KCLS",
+   "name": "Chehalis Centralia Airport",
+   "type": "small_airport",
+   "lat": 46.676998,
+   "lon": -122.983002,
+   "elevation_ft": 176.0,
+   "municipality": "Chehalis",
+   "iso_region": "US-WA",
+   "scheduled_service": false,
+   "iata": "CLS",
+   "gps_code": "KCLS",
+   "taf_location": "CLS",
+   "runways": [
+    {
+     "ident": "16/34",
+     "length_ft": 5000.0,
+     "width_ft": 140.0,
+     "surface": "CON",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "16",
+       "heading_true": 178.0,
+       "threshold_elevation_ft": 168.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.683899,
+       "longitude": -122.983002
+      },
+      {
+       "ident": "34",
+       "heading_true": 358.0,
+       "threshold_elevation_ft": 173.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 46.67018,
+       "longitude": -122.982363
+      }
+     ]
+    }
+   ]
+  },
+  "KSHN": {
+   "ident": "KSHN",
+   "name": "Sanderson Field",
+   "type": "small_airport",
+   "lat": 47.233600616455,
+   "lon": -123.14800262451,
+   "elevation_ft": 273.0,
+   "municipality": "Shelton",
+   "iso_region": "US-WA",
+   "scheduled_service": false,
+   "iata": "SHN",
+   "gps_code": "KSHN",
+   "taf_location": "SHN",
+   "runways": [
+    {
+     "ident": "05/23",
+     "length_ft": 5005.0,
+     "width_ft": 100.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "05",
+       "heading_true": 68.0,
+       "threshold_elevation_ft": 259.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.23099899291992,
+       "longitude": -123.15699768066406
+      },
+      {
+       "ident": "23",
+       "heading_true": 248.0,
+       "threshold_elevation_ft": 273.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 47.23609924316406,
+       "longitude": -123.13800048828125
+      }
+     ]
+    }
+   ]
+  },
+  "KBVS": {
+   "ident": "KBVS",
+   "name": "Skagit Regional Airport",
+   "type": "small_airport",
+   "lat": 48.470901,
+   "lon": -122.420998,
+   "elevation_ft": 144.0,
+   "municipality": "Burlington",
+   "iso_region": "US-WA",
+   "scheduled_service": false,
+   "iata": "MVW",
+   "gps_code": "KBVS",
+   "taf_location": "MVW",
+   "runways": [
+    {
+     "ident": "04/22",
+     "length_ft": 3000.0,
+     "width_ft": 60.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "04",
+       "heading_true": 56.0,
+       "threshold_elevation_ft": 84.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 48.463031,
+       "longitude": -122.426559
+      },
+      {
+       "ident": "22",
+       "heading_true": 236.0,
+       "threshold_elevation_ft": 97.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 48.467575,
+       "longitude": -122.416255
+      }
+     ]
+    },
+    {
+     "ident": "11/29",
+     "length_ft": 5480.0,
+     "width_ft": 100.0,
+     "surface": "ASP",
+     "lighted": true,
+     "closed": false,
+     "ends": [
+      {
+       "ident": "11",
+       "heading_true": 126.0,
+       "threshold_elevation_ft": 144.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 48.47779846,
+       "longitude": -122.4309998
+      },
+      {
+       "ident": "29",
+       "heading_true": 306.0,
+       "threshold_elevation_ft": 98.0,
+       "displaced_threshold_ft": 0,
+       "latitude": 48.46889877,
+       "longitude": -122.413002
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

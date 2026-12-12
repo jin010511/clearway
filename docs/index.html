@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clearway — a multi-agent release desk</title>
+<meta name="description" content="Clearway runs a release desk for a regional air cargo operator: specialist agents read live weather, runways, performance, fuel, duty and airworthiness, an orchestrator joins their findings, and every verdict carries a replayable trace." />
+<link rel="icon" href="favicon.svg" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 20h20M5 20l7-15 7 15M8.5 14h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="brand-name">Clearway</span>
+    <span class="brand-sub">multi-agent release desk</span>
+  </div>
+  <div class="top-actions">
+    <span class="operator" id="operatorName">Cascade Air Cargo · demo operator</span>
+    <button id="runBtn" class="btn primary">Run release</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="col left" aria-label="Mission">
+    <div class="card">
+      <div class="card-head"><h2><span class="step">1</span> Dispatcher request</h2><span class="hint">free text → structured mission</span></div>
+      <textarea id="requestText" rows="3" spellcheck="false">Take 1,200 lb of freight from Boeing Field to Portland this afternoon, Salem as alternate, IFR.</textarea>
+      <div class="row">
+        <button id="readBtn" class="btn ghost">Read with the model</button>
+      </div>
+      <p id="intentBadge" class="badge quiet">not read yet — the rule parser will fill anything the model cannot ground</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">2</span> Mission</h2><span class="hint">every field is checked against the airport dataset</span></div>
+      <div class="grid2">
+        <label class="field">Origin<select id="origin"></select></label>
+        <label class="field">Destination<select id="destination"></select></label>
+        <label class="field">Alternate<select id="alternate"></select></label>
+        <label class="field">Departure (Pacific)<input id="etd" type="datetime-local" /></label>
+        <label class="field">Operation<select id="operation"><option value="ifr">IFR</option><option value="vfr">VFR</option></select></label>
+        <label class="field">Cargo<input id="cargoLb" type="number" min="0" max="3400" step="50" value="1200" /><span class="unit">lb</span></label>
+        <label class="field">Fuel on board<input id="fuelGal" type="number" min="0" max="332" step="5" value="245" /><span class="unit">gal</span></label>
+        <label class="field">Aircraft<select id="tail"></select></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">3</span> Operator records</h2><span class="hint">change one and run again</span></div>
+      <div id="defects" class="defects"></div>
+      <label class="field inline">Night landings, last 90 days
+        <input id="nightLandings" type="number" min="0" max="20" step="1" value="2" />
+      </label>
+      <p class="micro">Demo records shipped with the app. Nothing here is a real aircraft, crew member or flight.</p>
+    </div>
+  </section>
+
+  <section class="col right" aria-label="Release run">
+    <div id="verdictCard" class="verdict idle">
+      <div class="verdict-main">
+        <span id="verdictLevel" class="verdict-level">Ready</span>
+        <span id="verdictSub" class="verdict-sub">Press <b>Run release</b> to dispatch the desk against live weather.</span>
+      </div>
+      <div id="verdictStats" class="verdict-stats"></div>
+    </div>
+
+    <div id="briefing" class="briefing" hidden></div>
+
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-panel="findings" role="tab">Findings</button>
+      <button class="tab" data-panel="agents" role="tab">Agents</button>
+      <button class="tab" data-panel="evidence" role="tab">Evidence</button>
+      <button class="tab" data-panel="trace" role="tab">Trace</button>
+      <button class="tab" data-panel="method" role="tab">Method</button>
+    </nav>
+
+    <div id="panel-findings" class="panel active"></div>
+    <div id="panel-agents" class="panel"></div>
+    <div id="panel-evidence" class="panel"></div>
+    <div id="panel-trace" class="panel"></div>
+    <div id="panel-method" class="panel"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Data: NWS <code>api.weather.gov</code> (observations, TAF, alerts) · OurAirports runway records (public domain) · language model via a public keyless endpoint.</span>
+  <span>Clearway is a demonstration system: its performance model is a transparent approximation, not AFM data, and its policy pack is one demo operator's limits, not regulations.</span>
+</footer>
+
+<script type="module" src="app/main.js"></script>
+</body>
+</html>

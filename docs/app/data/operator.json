@@ -1,0 +1,71 @@
+{
+ "operator": {
+  "name": "Cascade Air Cargo",
+  "note": "Demo operator. Every record below is demo data shipped with the app so the release desk has something to reason about; none of it is a real aircraft, crew member or flight. Times are relative to the mission ETD so the demo still makes sense whenever it is opened.",
+  "baseTimezone": "America/Los_Angeles"
+ },
+ "aircraft": [
+  {
+   "tail": "N208CC",
+   "type": "Cessna 208B Grand Caravan",
+   "category": "SE-TP / Part 135 cargo",
+   "emptyLb": 3550,
+   "maxTakeoffLb": 8750,
+   "maxLandingLb": 8750,
+   "maxPayloadLb": 3400,
+   "cruiseTasKt": 160,
+   "burnGph": 62,
+   "usableFuelGal": 332,
+   "takeoffReferenceRollFt": 2035,
+   "landingReferenceRollFt": 1500,
+   "referenceNote": "Reference rolls are demo screening values for a Grand Caravan at MTOW, sea level, ISA. They are not AFM/POH figures and the app says so on every number it derives from them.",
+   "airworthinessDueDays": 214
+  }
+ ],
+ "crew": [
+  {
+   "id": "CP-01",
+   "name": "Demo PIC 01",
+   "role": "PIC (single pilot)",
+   "lastRestEndMinBeforeEtd": 750,
+   "reportMinBeforeEtd": 75,
+   "nightLandings90d": 2,
+   "dayLandings90d": 41,
+   "medicalDueDays": 118,
+   "dutyTodayHours": 0,
+   "note": "Night currency is deliberately one landing short so a mission that lands after sunset produces a finding, and one that lands in daylight does not."
+  }
+ ],
+ "defects": [
+  {
+   "id": "DEF-104",
+   "tail": "N208CC",
+   "description": "Nose gear strut seal weeping, within limits, serviced daily",
+   "mel": "C",
+   "noGo": false,
+   "deferralExpiresHours": 6,
+   "system": "landing gear"
+  },
+  {
+   "id": "DEF-097",
+   "tail": "N208CC",
+   "description": "Cargo pod interior light inoperative",
+   "mel": "D",
+   "noGo": false,
+   "deferralExpiresHours": 168,
+   "system": "lighting"
+  }
+ ],
+ "defaultMission": {
+  "origin": "KBFI",
+  "destination": "KPDX",
+  "alternate": "KSLE",
+  "etdOffsetMin": 90,
+  "operation": "ifr",
+  "tail": "N208CC",
+  "crewId": "CP-01",
+  "cargoLb": 1200,
+  "fuelOnBoardGal": 245,
+  "request": "Take 1,200 lb of freight from Boeing Field to Portland this afternoon, Salem as alternate, IFR."
+ }
+}
