@@ -1,5 +1,11 @@
 # Demo script — Clearway (2 min 20 s, 1080p, English)
 
+> **Two versions.** The submitted video (`youtu.be/bmZm85Yp3tM`) follows the script below as it stood on
+> 2026-12-12. The build since then added the **Path to release** panel and the **trace diff**; §1:38a and
+> §1:38b below are the two segments a refreshed recording needs. Until that recording exists, the
+> gallery frames `08-path-to-release.png`, `09-path-applied.png` and `10-trace-diff.png` show the same
+> behaviour from live runs.
+
 The video is a screen recording of the live page with a narrator's captions and voice. Every number
 that appears on screen comes from a real run against `api.weather.gov` on the recording date; the
 recording notes each run's trace hash on screen so a judge can compare it with the trace they get.
@@ -58,16 +64,41 @@ a rule is rejected and the deterministic writer takes over. The regression train
 the verdict in a browser with no server: downgrade one finding from HOLD to advisory and the trace
 says so.
 
-## 1:38 – 2:00 · Failure behaviour, not happy-path behaviour
+## 1:38a – 1:58 · What it says after the “no” (new)
+
+**Action:** set fuel on board to 60 gal and run → **DENIED**. Scroll to **Path to release**: “Load
+140 gal (+80 gal)” with a button, then one wait card per station (“Wait for the next KBFI
+observation (about 31 min) — WX_WIND_UNKNOWN, XWIND_UNKNOWN”). Press the fuel button → the desk
+re-runs → **HOLD**, with the fuel finding gone.
+
+**Caption:** A refusal is half an answer. The plan is sized from the run's own fuel plan — 59.3 gal
+short, plus the 15 % margin, rounded to the tank — and a filed change is a button, not a
+suggestion. Where it can only wait for a station to report again, it says how long, because inventing
+a value is the exact failure this desk exists to prevent.
+
+## 1:58 – 2:10 · What changed between two runs (new)
+
+**Action:** Trace tab → paste the saved DENIED trace → **Compare with this run** → “Changed. Verdict
+DENIED → HOLD”, the filed fields that differ (fuel 60 → 245, cargo 2600 → 1200), and
+`FUEL_INSUFFICIENT` in the removed list.
+
+**Caption:** The audit question is rarely “what does this trace say”. It is “what changed between the
+release we filed and the one we would file now” — and the answer comes from the two files, in the
+browser, with no server.
+
+## 2:10 – 2:20 · Failure behaviour, not happy-path behaviour
 
 **Action:** (recorded separately) DevTools throttled to offline, **Run release** → the run finishes
 in seconds with `WX_OBS_UNAVAILABLE`, `TAF_UNAVAILABLE`, `HAZARD_UNAVAILABLE`, `circuit_open`
 entries in the tool log, and a HOLD verdict.
 
 **Caption:** Retries twice with jitter, opens a breaker per host after five failures, and still
-finishes — with every missing source named. An outage is not a pass.
+finishes — with every missing source named. An outage is not a pass. If the free language endpoint
+rate-limits the demo (it allows about one reply per 45 s), the header badge says `model cooling down`
+and the deterministic writer takes over — which is the same rule: the desk never signs on something
+it could not read.
 
-## 2:00 – 2:20 · Limits, and who this is for
+## 2:20 – 2:40 · Limits, and who this is for
 
 **On screen:** Method tab — the limits table, the data table, and the "what this system cannot do"
 list.

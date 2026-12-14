@@ -101,12 +101,58 @@ export function renderBriefing(narration) {
   box.hidden = false;
   box.innerHTML = '';
   box.append(el('div', { html: markdownLite(narration.text) }));
-  box.append(el('span', {
-    class: 'meta',
-    text: narration.source === 'llm'
-      ? `Model briefing (${narration.model || 'language model'}), accepted by the verdict lock: it states the run's verdict, cites only real finding codes, and introduces no new numbers.`
-      : `Template briefing — the model's draft was ${narration.rejectedReason ? `rejected (${narration.rejectedReason})` : 'unavailable'} and the deterministic writer took over.`,
-  }));
+  const reason = narration.rejectedReason;
+  const meta = narration.source === 'llm'
+    ? `Model briefing (${narration.model || 'language model'}), accepted by the verdict lock: it states the run's verdict, cites only real finding codes, and introduces no new numbers.`
+    : reason
+      ? `Template briefing — ${/deterministic writer/.test(reason) ? reason : `the model's draft was not used (${reason}); the deterministic writer took over`}.`
+      : 'Template briefing — the model was unavailable, so the deterministic writer took over.';
+  box.append(el('span', { class: 'meta', text: meta }));
+}
+
+// ------------------------------------------------------------------ release path
+
+/**
+ * The planner's output as the operator sees it: one card per move, with the arithmetic in the
+ * open, and a button that applies the change to the form and runs the desk again.
+ */
+export function renderPath(container, run, { onApply } = {}) {
+  container.innerHTML = '';
+  const path = run?.path;
+  if (!path || !path.moves?.length) {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+
+  const proj = path.projection;
+  const head = el('div', { class: 'path-head' }, [
+    el('h3', { text: 'Path to release' }),
+    el('span', { class: `badge ${proj.level === run.verdict.level ? 'quiet' : ''}`, text: `projected ${proj.level}` }),
+  ]);
+  container.append(head);
+  container.append(el('p', { class: 'path-note', text: path.note }));
+
+  for (const m of path.moves) {
+    const kind = m.action ? 'filed' : m.needs === 'source' ? 'wait' : 'record';
+    const card = el('div', { class: `move ${kind}` }, [
+      el('div', { class: 'move-head' }, [
+        el('span', { class: 'sev ' + (m.severity || 'ADVISORY'), text: m.severity || 'ADVISORY' }),
+        el('code', { text: (m.codes?.length > 1 ? m.codes.join(' · ') : m.code) + (m.subject ? ` · ${m.subject}` : '') }),
+        el('span', { class: 'move-kind', text: kind === 'filed' ? 'filed change' : kind === 'wait' ? 'wait on source' : 'record change' }),
+      ]),
+      el('div', { class: 'move-title', text: m.title }),
+      el('div', { class: 'move-detail', text: m.detail }),
+      m.action
+        ? el('button', {
+          class: 'btn small',
+          text: m.action.label ? `Apply: ${m.action.label}` : 'Apply and re-run',
+          onclick: () => onApply && onApply(m.action),
+        })
+        : null,
+    ]);
+    container.append(card);
+  }
 }
 
 function markdownLite(text) {
@@ -182,7 +228,7 @@ export function renderEvidence(container, run) {
 
 // ------------------------------------------------------------------ trace
 
-export function renderTrace(container, run, { onDownload, onVerify, onVerifyCurrent, onVerifyTampered } = {}) {
+export function renderTrace(container, run, { onDownload, onVerify, onVerifyCurrent, onVerifyTampered, onCompare } = {}) {
   container.innerHTML = '';
   if (!run) { container.append(el('div', { class: 'empty', text: 'No trace yet.' })); return; }
 
@@ -196,13 +242,45 @@ export function renderTrace(container, run, { onDownload, onVerify, onVerifyCurr
   const verifyBtn = el('button', { class: 'btn small', text: 'Verify pasted trace', onclick: () => onVerify(box.value, result) });
   const currentBtn = el('button', { class: 'btn small', text: 'Verify this run', onclick: () => onVerifyCurrent(box, result) });
   const tamperBtn = el('button', { class: 'btn small', text: 'Simulate an edit, then verify', onclick: () => onVerifyTampered(box, result) });
-  container.append(el('div', { class: 'verify' }, [box, el('div', { class: 'row' }, [currentBtn, tamperBtn, verifyBtn]), result]));
+  const diffBtn = el('button', { class: 'btn small', text: 'Compare with this run', onclick: () => onCompare(box.value, result) });
+  container.append(el('div', { class: 'verify' }, [box, el('div', { class: 'row' }, [currentBtn, tamperBtn, verifyBtn, diffBtn]), result]));
 
   container.append(el('details', { class: 'ev', open: '' }, [
     el('summary', { text: 'Trace body (the exact bytes that were hashed)' }),
     el('pre', { text: JSON.stringify(stripRaw(run), null, 1) }),
   ]));
 }
+
+/** Render a two-trace comparison into the Trace tab's result block. */
+export function renderDiff(node, diff) {
+  node.innerHTML = '';
+  node.append(el('b', { text: diff.unchanged ? 'Reproduced. ' : 'Changed. ' }));
+  node.append(el('span', { text: `Verdict ${diff.verdict.from ?? '?'} → ${diff.verdict.to ?? '?'}. ` }));
+  node.append(el('span', {
+    class: 'hash',
+    text: `${diff.counts.findings.from} → ${diff.counts.findings.to} findings, ${diff.counts.toolCalls.from ?? '?'} → ${diff.counts.toolCalls.to ?? '?'} tool calls`,
+  }));
+  if (diff.mission.length) {
+    node.append(el('div', { class: 'diff-block' }, [
+      el('div', { class: 'diff-title', text: 'Mission' }),
+      ...diff.mission.map((m) => el('div', { class: 'diff-line', text: `${m.field}: ${fmt(m.from)} → ${fmt(m.to)}` })),
+    ]));
+  }
+  const section = (title, rows, cls) => (rows.length ? el('div', { class: 'diff-block' }, [
+    el('div', { class: 'diff-title', text: title }),
+    ...rows.map((r) => el('div', { class: `diff-line ${cls || ''}`, text: r })),
+  ]) : null);
+  for (const block of [
+    section('Findings removed', diff.removed.map((f) => `${f.severity} ${f.code}${f.subject ? ` · ${f.subject}` : ''}`), 'gone'),
+    section('Findings added', diff.added.map((f) => `${f.severity} ${f.code}${f.subject ? ` · ${f.subject}` : ''}`), 'new'),
+    section('Severity changed', diff.severityChanged.map((s) => `${s.code}${s.subject ? ` · ${s.subject}` : ''}: ${s.from} → ${s.to}`)),
+  ]) {
+    if (block) node.append(block);
+  }
+  if (diff.unchanged) node.append(el('div', { class: 'diff-line', text: diff.note }));
+}
+
+const fmt = (v) => (v === null || v === undefined ? '—' : String(v));
 
 export function stripRaw(run) {
   const { raw, ...rest } = run;
@@ -231,12 +309,29 @@ export function renderMethod(container, { policy, operator, model, airports }) {
   are carried, <code>CLEARED</code> otherwise. No model sits in that path — in a regulated release
   the signature has to be reproducible — so the two learned components advise and never decide.</p>
 
+  <h3>After the verdict: the path</h3>
+  <p>The desk refuses, and then says what would have to change. A deterministic planner reads the
+  run's own numbers — the fuel plan, the takeoff factors, the TAF periods, the policy limits — and
+  returns the smallest set of moves that would remove each finding: a filed change (fuel, cargo,
+  departure time, alternate), a record change (a defect signed off, night landings), or a wait on a
+  named source. Anything it can only wait for is shown as a wait, not invented. The projected level
+  on the card is a <b>projection</b>, not a verdict: applying a move re-runs the desk, and only that
+  run can change the verdict.</p>
+
+  <h3>The language layer has a budget too</h3>
+  <p>The keyless endpoint behind intent parsing and the briefing gives roughly one reply per IP per
+  45 s and answers 402 with a <code>retry-after</code> when it is spent. That is handled as a rate
+  limit, not as an error: the retry window is read from the response, no request goes out while it
+  runs, identical requests are served from a session cache, and every attempt is counted in the
+  trace. A briefing that cannot be written by the model is written by the deterministic writer, and
+  the header badge says which state the model is in.</p>
+
   <h3>Where the AI is, and what it may not do</h3>
   <p><b>Intent parsing:</b> a language model turns the dispatcher's sentence into a mission, and every
   field is validated against the airport dataset; anything ungrounded falls back to a rule parser and
   the UI says which one won.</p>
   <p><b>Precedent model:</b> a logistic regression trained in this page on
-  ${metric ? metric.rows : 72} recorded demo releases (${metric ? metric.trainRows : 0} train /
+  ${metric ? metric.rows : 240} recorded demo releases (${metric ? metric.trainRows : 0} train /
   ${metric ? metric.holdoutRows : 0} holdout, holdout AUC ${metric ? metric.holdoutAuc : '—'}). It answers
   "is this like what this operator signs?" with a probability and a distance to history, and its
   disagreement with a passing policy verdict is shown as an advisory.</p>
@@ -255,7 +350,7 @@ export function renderMethod(container, { policy, operator, model, airports }) {
     <tr><td>OurAirports</td><td>${Object.keys(airports).length} airports, runway ends, true headings, surfaces, lengths</td><td>public domain, shipped as a file</td></tr>
     <tr><td>Sun position</td><td>sunrise and sunset for the night-time checks</td><td>computed locally (NOAA low-precision, ±3 min)</td></tr>
     <tr><td>Operator records</td><td>aircraft, defects, crew duty and currency, fuel on board</td><td><b>demo data</b> shipped with the app</td></tr>
-    <tr><td>Precedent history</td><td>${metric ? metric.rows : 72} past releases used by the model</td><td><b>synthetic</b>, generated by <code>tools/build_history.py</code></td></tr>
+    <tr><td>Precedent history</td><td>${metric ? metric.rows : 240} past releases used by the model</td><td><b>synthetic</b>, generated by <code>tools/build_history.py</code></td></tr>
     <tr><td>Language model</td><td>intent parsing, briefing draft</td><td>public keyless endpoint, rate-limited, always has a fallback</td></tr>
   </table>
 

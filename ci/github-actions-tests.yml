@@ -1,0 +1,30 @@
+name: tests
+
+# A judge should not have to take the README's word for the test count: every push runs the same
+# suite the README quotes, plus a check that the committed airport extract still matches the
+# OurAirports source files it was generated from.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit and integration tests (no network)
+        run: node --test "tests/*.test.mjs"
+      - name: The airport extract is reproducible from the committed source
+        run: |
+          cp docs/app/data/airports.json /tmp/airports.before.json
+          python3 tools/build_airports.py --offline
+          diff -u /tmp/airports.before.json docs/app/data/airports.json
+      - name: The precedent history is reproducible
+        run: |
+          cp docs/app/data/precedents.json /tmp/precedents.before.json
+          python3 tools/build_history.py
+          diff -u /tmp/precedents.before.json docs/app/data/precedents.json

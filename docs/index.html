@@ -5,10 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Clearway — a multi-agent release desk</title>
 <meta name="description" content="Clearway runs a release desk for a regional air cargo operator: specialist agents read live weather, runways, performance, fuel, duty and airworthiness, an orchestrator joins their findings, and every verdict carries a replayable trace." />
+<!-- The page has no third-party scripts and no inline script: a strict policy is affordable, and it
+     caps what a compromised dependency or a pasted payload could ever reach. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov https://text.pollinations.ai; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
+<meta name="color-scheme" content="light" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Clearway — a multi-agent release desk that can prove why a flight was cleared" />
+<meta property="og:description" content="Ten agents read live weather, runways, performance, fuel, duty and airworthiness; the verdict is a pure join of their findings, and the trace re-verifies offline." />
+<meta property="og:url" content="https://jin010511.github.io/clearway/" />
+<meta property="og:image" content="https://jin010511.github.io/clearway/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="favicon.svg" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+<a class="skip" href="#main">Skip to the release desk</a>
 <header class="topbar">
   <div class="brand">
     <span class="mark" aria-hidden="true">
@@ -18,12 +32,13 @@
     <span class="brand-sub">multi-agent release desk</span>
   </div>
   <div class="top-actions">
+    <span class="model-state" id="modelState" title="State of the keyless language endpoint: answers, rate limit, or unreachable">model ready</span>
     <span class="operator" id="operatorName">Cascade Air Cargo · demo operator</span>
-    <button id="runBtn" class="btn primary">Run release</button>
+    <button id="runBtn" class="btn primary" title="Run the desk (R)">Run release</button>
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <section class="col left" aria-label="Mission">
     <div class="card">
       <div class="card-head"><h2><span class="step">1</span> Dispatcher request</h2><span class="hint">free text → structured mission</span></div>
@@ -59,7 +74,7 @@
   </section>
 
   <section class="col right" aria-label="Release run">
-    <div id="verdictCard" class="verdict idle">
+    <div id="verdictCard" class="verdict idle" role="status" aria-live="polite" aria-atomic="true">
       <div class="verdict-main">
         <span id="verdictLevel" class="verdict-level">Ready</span>
         <span id="verdictSub" class="verdict-sub">Press <b>Run release</b> to dispatch the desk against live weather.</span>
@@ -67,21 +82,23 @@
       <div id="verdictStats" class="verdict-stats"></div>
     </div>
 
-    <div id="briefing" class="briefing" hidden></div>
+    <div id="briefing" class="briefing" hidden aria-live="polite"></div>
 
-    <nav class="tabs" id="tabs" role="tablist">
-      <button class="tab active" data-panel="findings" role="tab">Findings</button>
-      <button class="tab" data-panel="agents" role="tab">Agents</button>
-      <button class="tab" data-panel="evidence" role="tab">Evidence</button>
-      <button class="tab" data-panel="trace" role="tab">Trace</button>
-      <button class="tab" data-panel="method" role="tab">Method</button>
+    <div id="releasePath" class="path" hidden aria-label="Path to release"></div>
+
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Run detail">
+      <button class="tab active" data-panel="findings" role="tab" id="tab-findings" aria-controls="panel-findings" aria-selected="true" tabindex="0">Findings</button>
+      <button class="tab" data-panel="agents" role="tab" id="tab-agents" aria-controls="panel-agents" aria-selected="false" tabindex="-1">Agents</button>
+      <button class="tab" data-panel="evidence" role="tab" id="tab-evidence" aria-controls="panel-evidence" aria-selected="false" tabindex="-1">Evidence</button>
+      <button class="tab" data-panel="trace" role="tab" id="tab-trace" aria-controls="panel-trace" aria-selected="false" tabindex="-1">Trace</button>
+      <button class="tab" data-panel="method" role="tab" id="tab-method" aria-controls="panel-method" aria-selected="false" tabindex="-1">Method</button>
     </nav>
 
-    <div id="panel-findings" class="panel active"></div>
-    <div id="panel-agents" class="panel"></div>
-    <div id="panel-evidence" class="panel"></div>
-    <div id="panel-trace" class="panel"></div>
-    <div id="panel-method" class="panel"></div>
+    <div id="panel-findings" class="panel active" role="tabpanel" aria-labelledby="tab-findings" tabindex="0"></div>
+    <div id="panel-agents" class="panel" role="tabpanel" aria-labelledby="tab-agents" tabindex="0" hidden></div>
+    <div id="panel-evidence" class="panel" role="tabpanel" aria-labelledby="tab-evidence" tabindex="0" hidden></div>
+    <div id="panel-trace" class="panel" role="tabpanel" aria-labelledby="tab-trace" tabindex="0" hidden></div>
+    <div id="panel-method" class="panel" role="tabpanel" aria-labelledby="tab-method" tabindex="0" hidden></div>
   </section>
 </main>
 

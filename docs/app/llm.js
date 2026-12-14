@@ -22,54 +22,165 @@ import { VERDICT_BY_SEVERITY, zonedToUtc } from './domain.js';
 export const LLM_ENDPOINT = 'https://text.pollinations.ai/openai';
 export const LLM_MODEL = 'openai';
 
-async function chat(messages, { fetchImpl = globalThis.fetch, timeoutMs = 25000, json = true } = {}) {
+/**
+ * The free tier of this endpoint allows roughly one reply per IP per 45 s and answers the
+ * POST route with 402 + `retry-after` when it is spent. A hackathon demo must not spend its
+ * whole run budget discovering that, so the language layer keeps its own budget:
+ *
+ *   - a cooldown clock read from `retry-after` (no call is attempted while it runs);
+ *   - one transport fallback (POST then GET, separate buckets on this host);
+ *   - a session cache so a repeated identical request costs nothing;
+ *   - every attempt counted, so the trace can say what the model did and did not do.
+ */
+const CHAT = {
+  cooldownUntil: 0,
+  calls: 0,
+  cacheHits: 0,
+  failures: 0,
+  lastStatus: null,
+  lastReason: null,
+  lastTransport: null,
+  lastRetryAfterS: null,
+};
+const CHAT_CACHE = new Map();
+
+/** Current state of the language layer — surfaced in the UI and stored in the trace. */
+export function llmState(now = Date.now()) {
+  const cooling = CHAT.cooldownUntil > now;
+  return {
+    calls: CHAT.calls,
+    cacheHits: CHAT.cacheHits,
+    failures: CHAT.failures,
+    coolingDown: cooling,
+    retryInS: cooling ? Math.ceil((CHAT.cooldownUntil - now) / 1000) : 0,
+    lastStatus: CHAT.lastStatus,
+    lastReason: CHAT.lastReason,
+    lastTransport: CHAT.lastTransport,
+    cachedResponses: CHAT_CACHE.size,
+  };
+}
+
+/** Test and demo helper: forget cooldown, counters and cache. */
+export function resetLlmState() {
+  CHAT.cooldownUntil = 0;
+  CHAT.calls = 0;
+  CHAT.cacheHits = 0;
+  CHAT.failures = 0;
+  CHAT.lastStatus = null;
+  CHAT.lastReason = null;
+  CHAT.lastTransport = null;
+  CHAT_CACHE.clear();
+}
+
+export class LlmError extends Error {
+  constructor(kind, message, meta = {}) {
+    super(message);
+    this.name = 'LlmError';
+    this.kind = kind; // rate_limited | unavailable | timeout | bad_response
+    this.meta = meta;
+  }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function chat(messages, { fetchImpl = globalThis.fetch, timeoutMs = 20000, json = true } = {}) {
+  const cacheKey = JSON.stringify(messages);
+  const cached = CHAT_CACHE.get(cacheKey);
+  if (cached) {
+    CHAT.cacheHits += 1;
+    return { ...cached, cached: true, attempts: 0, statuses: ['cache'] };
+  }
+
+  const startedAt = Date.now();
+  const coolingFor = Math.ceil((CHAT.cooldownUntil - startedAt) / 1000);
+  if (coolingFor > 0) {
+    CHAT.lastReason = `free tier cooling down for ${coolingFor} s`;
+    throw new LlmError('rate_limited', CHAT.lastReason, { retryAfterS: coolingFor, statuses: [] });
+  }
+
+  const statuses = [];
   const system = messages.find((m) => m.role === 'system')?.content || '';
   const user = messages.filter((m) => m.role !== 'system').map((m) => m.content).join('\n\n');
+  const jsonHint = ' Answer with JSON only.';
 
-  // Transport 1: OpenAI-compatible POST. Transport 2: the plain GET endpoint, which the
-  // free anonymous tier still serves when the POST route asks for payment (402).
-  const attempts = [
-    async () => {
-      const res = await request(LLM_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: LLM_MODEL, messages, temperature: 0.2, ...(json ? { response_format: { type: 'json_object' } } : {}) }),
-      });
-      const data = await res.json();
-      return { content: data.choices?.[0]?.message?.content ?? '', model: data.model || LLM_MODEL, transport: 'POST' };
-    },
-    async () => {
-      const url = `https://text.pollinations.ai/${encodeURIComponent(user.slice(0, 5000))}`
-        + `?model=${LLM_MODEL}${json ? '&json=true' : ''}`
-        + (system ? `&system=${encodeURIComponent(system)}` : '');
-      const res = await request(url, { method: 'GET' });
-      const text = await res.text();
-      return { content: text, model: LLM_MODEL, transport: 'GET' };
-    },
-  ];
-
-  let lastError = null;
-  for (const attempt of attempts) {
-    try {
-      return await attempt();
-    } catch (err) {
-      lastError = err;
-    }
-  }
-  throw lastError;
-
-  async function request(url, init) {
+  /** One transport attempt. Returns the answer or throws LlmError with the status it saw. */
+  async function attempt(transport) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    CHAT.calls += 1;
+    CHAT.lastTransport = transport;
     try {
-      const res = await fetchImpl(url, { ...init, signal: controller.signal });
-      if (!res.ok) throw new Error(`language model answered ${res.status}`);
-      return res;
+      let res;
+      if (transport === 'POST') {
+        res = await fetchImpl(LLM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: LLM_MODEL, messages, temperature: 0.2, ...(json ? { response_format: { type: 'json_object' } } : {}) }),
+          signal: controller.signal,
+        });
+      } else {
+        // The keyless GET route wants the word "json" in the prompt when it is asked for JSON
+        // (checked: without it the endpoint answers 400) and answers 404 to a path containing a
+        // newline (also checked), so the prompt is flattened before it goes in the URL.
+        const flat = (json ? user + jsonHint : user).replace(/\s*\n+\s*/g, ' | ').slice(0, 1400);
+        const url = `https://text.pollinations.ai/${encodeURIComponent(flat)}`
+          + `?model=${LLM_MODEL}${json ? '&json=true' : ''}`
+          + (system ? `&system=${encodeURIComponent(system.slice(0, 900))}` : '');
+        res = await fetchImpl(url, { method: 'GET', signal: controller.signal });
+      }
+      statuses.push(res.status);
+      CHAT.lastStatus = res.status;
+      if (!res.ok) {
+        const retryAfter = Number(res.headers?.get?.('retry-after'));
+        if (res.status === 402 || res.status === 429) {
+          const waitS = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 45;
+          CHAT.cooldownUntil = Math.max(CHAT.cooldownUntil, Date.now() + waitS * 1000);
+          CHAT.lastRetryAfterS = waitS;
+          CHAT.failures += 1;
+          throw new LlmError('rate_limited', `free tier rate limit (${res.status}); retry after ${waitS} s`, { status: res.status, retryAfterS: waitS, statuses });
+        }
+        throw new LlmError('unavailable', `language model answered ${res.status}`, { status: res.status, statuses });
+      }
+      return transport === 'POST' ? await res.json() : await res.text();
+    } catch (err) {
+      if (err instanceof LlmError) throw err;
+      const timedOut = err?.name === 'AbortError';
+      throw new LlmError(timedOut ? 'timeout' : 'unavailable', timedOut ? `language model did not answer within ${timeoutMs} ms` : `could not reach the language model: ${err?.message || err}`, { statuses });
     } finally {
       clearTimeout(timer);
     }
   }
+
+  const errors = [];
+  for (const transport of ['POST', 'GET']) {
+    try {
+      const raw = await attempt(transport);
+      const content = transport === 'POST' ? (raw.choices?.[0]?.message?.content ?? '') : String(raw);
+      const out = {
+        content,
+        model: transport === 'POST' ? (raw.model || LLM_MODEL) : LLM_MODEL,
+        transport,
+        ms: Date.now() - startedAt,
+        attempts: statuses.length,
+        statuses: [...statuses],
+        cached: false,
+      };
+      if (content) CHAT_CACHE.set(cacheKey, { content: out.content, model: out.model, transport: out.transport, ms: out.ms });
+      return out;
+    } catch (err) {
+      errors.push(err);
+      // A rate limit is the honest end of this call: the second transport is the same bucket
+      // once 402 has been seen twice, so retrying again only burns the demo's time budget.
+      if (err.kind === 'rate_limited' && errors.filter((e) => e.kind === 'rate_limited').length >= 2) break;
+    }
+  }
+  CHAT.failures += 1;
+  CHAT.lastReason = errors.map((e) => e.message).join(' / ');
+  const last = errors[errors.length - 1] || new LlmError('unavailable', 'no transport answered');
+  last.meta = { ...last.meta, statuses, ms: Date.now() - startedAt };
+  throw last;
 }
+
 
 // ------------------------------------------------------------------ intent
 
@@ -147,7 +258,7 @@ export async function parseIntent(request, { airports, now = new Date(), timeZon
   ];
 
   try {
-    const { content, model, transport } = await chat(messages, { fetchImpl });
+    const { content, model, transport, ms, cached, statuses } = await chat(messages, { fetchImpl });
     const raw = content.replace(/^```json\s*|```$/g, '').trim();
     const parsed = JSON.parse(raw);
     const known = (id) => (typeof id === 'string' && airports[id.trim().toUpperCase()] ? id.trim().toUpperCase() : null);
@@ -175,14 +286,15 @@ export async function parseIntent(request, { airports, now = new Date(), timeZon
     return {
       mission,
       source: 'llm',
-      model: `${model} (${transport})`,
+      model: `${model} (${transport}${cached ? ', cached' : ''})`,
       confidence: Number.isFinite(+parsed.confidence) ? +parsed.confidence : null,
       unresolved: Array.isArray(parsed.unresolved) ? parsed.unresolved.slice(0, 4) : [],
       patchedFields: rejected,
+      meta: { transport, ms, cached, statuses },
       error: null,
     };
   } catch (err) {
-    return { ...fallback(), error: String(err?.message || err) };
+    return { ...fallback(), error: String(err?.message || err), errorKind: err?.kind ?? 'unavailable', retryAfterS: err?.meta?.retryAfterS ?? null };
   }
 }
 
@@ -253,7 +365,7 @@ export async function narrate({ mission, findings, verdict, ctx }) {
   ];
 
   try {
-    const { content, model, transport } = await chat(messages, { fetchImpl: ctx?.fetchImpl });
+    const { content, model, transport, ms, cached, statuses } = await chat(messages, { fetchImpl: ctx?.fetchImpl });
     const raw = content.replace(/^```json\s*|```$/g, '').trim();
     let text = '';
     try {
@@ -263,17 +375,23 @@ export async function narrate({ mission, findings, verdict, ctx }) {
       text = raw;
     }
     const check = validateNarration(text, { verdict, findings, allowedNumbers: [contextLine] });
+    const meta = { transport, ms, cached, statuses, attempts: statuses.length };
     if (!check.ok) {
-      return { text: templateBriefing({ mission, findings, verdict, ctx }), source: 'template', accepted: false, rejectedReason: check.reason, model: `${model} (${transport})` };
+      return { text: templateBriefing({ mission, findings, verdict, ctx }), source: 'template', accepted: false, rejectedReason: check.reason, model: `${model} (${transport}${cached ? ', cached' : ''})`, meta };
     }
-    return { text: text.trim(), source: 'llm', accepted: true, rejectedReason: null, model: `${model} (${transport})` };
+    return { text: text.trim(), source: 'llm', accepted: true, rejectedReason: null, model: `${model} (${transport}${cached ? ', cached' : ''})`, meta };
   } catch (err) {
+    const kind = err?.kind ?? 'unavailable';
+    const reason = kind === 'rate_limited'
+      ? `free tier rate limit (${err?.meta?.retryAfterS ?? '?'} s); deterministic writer took over`
+      : String(err?.message || err);
     return {
       text: templateBriefing({ mission, findings, verdict, ctx }),
       source: 'template',
       accepted: false,
-      rejectedReason: `language model unavailable: ${String(err?.message || err)}`,
+      rejectedReason: reason,
       model: null,
+      meta: { transport: null, ms: err?.meta?.ms ?? null, cached: false, statuses: err?.meta?.statuses ?? [] },
     };
   }
 }

@@ -85,13 +85,14 @@ export class Toolbox {
    * @param {Breakers} [opts.breakers]
    * @param {() => number} [opts.now]
    */
-  constructor({ fetchImpl = globalThis.fetch, budget = new Budget(), breakers = new Breakers(), now = () => Date.now(), cacheTtlMs = 120000 } = {}) {
+  constructor({ fetchImpl = globalThis.fetch, budget = new Budget(), breakers = new Breakers(), now = () => Date.now(), cacheTtlMs = 120000, cache = null } = {}) {
     this.fetchImpl = typeof fetchImpl === 'function' ? fetchImpl.bind(globalThis) : globalThis.fetch.bind(globalThis);
     this.budget = budget;
     this.breakers = breakers;
     this.now = now;
     this.cacheTtlMs = cacheTtlMs;
-    this.cache = new Map();
+    // Pass a Map to share the cache between runs (the page does); the default is per-Toolbox.
+    this.cache = cache || new Map();
     this.log = [];
   }
 

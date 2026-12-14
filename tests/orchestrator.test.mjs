@@ -17,6 +17,11 @@ const precedents = load('precedents.json');
 const airports = airportsData.airports;
 const model = trainLogistic(precedents.rows);
 
+// The desk clock is pinned for every run: the fixture mission files for 2026-12-12, so a test
+// that used the real clock would start failing the day after it was written (and an ETD in the
+// past is a DENY). A regressed suite must mean broken code, not a moved calendar.
+const RUN_NOW = new Date('2026-12-12T05:45:00Z');
+
 function mission(overrides = {}) {
   return {
     origin: 'KBFI',
@@ -59,7 +64,7 @@ test('a full run reads every source, joins the findings and finishes under budge
 
 test('a missing source degrades to REVIEW, never to a pass', async () => {
   const fetchImpl = makeFetch({ fail: ['KPDX/observations'] });
-  const run = await runRelease({ mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl });
+  const run = await runRelease({ mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl, now: RUN_NOW });
   assert.ok(run.findings.some((f) => f.code === 'WX_OBS_UNAVAILABLE'));
   assert.notEqual(run.verdict.level, 'CLEARED');
   assert.equal(run.verdict.level, 'HOLD');
@@ -67,7 +72,7 @@ test('a missing source degrades to REVIEW, never to a pass', async () => {
 
 test('retries twice, then the breaker opens and the rest of the run still finishes', async () => {
   const fetchImpl = makeFetch({ fail: ['api.weather.gov'] });
-  const run = await runRelease({ mission: mission(), airports, policy, operator: enabledOperator({ defects: [] }), precedentModel: model, fetchImpl });
+  const run = await runRelease({ mission: mission(), airports, policy, operator: enabledOperator({ defects: [] }), precedentModel: model, fetchImpl, now: RUN_NOW });
   const attempts = run.toolCalls.filter((c) => c.host === 'api.weather.gov');
   const opened = attempts.filter((c) => c.status === 'circuit_open').length;
   assert.ok(attempts.some((c) => c.attempts === 3 || c.status === 'http'), 'expected retries before giving up');
@@ -79,14 +84,14 @@ test('retries twice, then the breaker opens and the rest of the run still finish
 test('a night landing with short currency blocks the release', async () => {
   const run = await runRelease({
     mission: mission({ etd: new Date('2026-12-13T02:30:00Z') }), // 18:30 Pacific, after sunset
-    airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl: makeFetch(),
+    airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl: makeFetch(), now: RUN_NOW,
   });
   assert.ok(run.findings.some((f) => f.code === 'NIGHT_CURRENCY'));
   assert.equal(run.verdict.level, 'DENIED');
 });
 
 test('a saved trace re-verifies, and an edited trace is caught', async () => {
-  const run = await runRelease({ mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl: makeFetch() });
+  const run = await runRelease({ mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl: makeFetch(), now: RUN_NOW });
   const { raw, ...trace } = run;
   const intact = await verifyTrace(JSON.parse(JSON.stringify(trace)));
   assert.equal(intact.hashOk, true);
@@ -101,7 +106,7 @@ test('a saved trace re-verifies, and an edited trace is caught', async () => {
 
 test('the narration never changes the verdict, and a bad briefing is rejected', async () => {
   const run = await runRelease({
-    mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl: makeFetch(),
+    mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl: makeFetch(), now: RUN_NOW,
     narrate: async () => ({ text: 'CLEARED for takeoff, safe to dispatch.', source: 'llm', accepted: false, rejectedReason: 'test' }),
   });
   assert.equal(run.verdict.level, 'HOLD');
@@ -117,4 +122,48 @@ test('a departure time already in the past blocks the release', async () => {
   });
   assert.ok(run.findings.some((f) => f.code === 'ETD_IN_PAST'));
   assert.equal(run.verdict.level, 'DENIED');
+});
+
+test('a second run inside the cache window does no network work, and the trace says so', async () => {
+  const cache = new Map();
+  const base = { mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, now: RUN_NOW, cache };
+  const first = await runRelease({ ...base, fetchImpl: makeFetch() });
+  const second = await runRelease({ ...base, fetchImpl: makeFetch() });
+  assert.equal(first.metrics.cacheHits, 0);
+  assert.equal(first.metrics.networkCalls, first.metrics.toolCalls);
+  assert.equal(second.metrics.cacheHits, second.metrics.toolCalls, 'every read of the second run should be a cache hit');
+  assert.equal(second.metrics.networkCalls, 0);
+  assert.ok(second.toolCalls.every((c) => c.status === 'cache'));
+  assert.equal(second.verdict.level, first.verdict.level);
+  assert.notEqual(second.hash, first.hash, 'a cached run is still its own trace');
+});
+
+test('the trace carries a release path, and the hash covers it', async () => {
+  const run = await runRelease({ mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl: makeFetch(), now: RUN_NOW });
+  assert.ok(run.path, 'expected a path block in the trace');
+  assert.ok(Array.isArray(run.path.moves));
+  assert.ok(run.path.projection.level, 'expected a projection level');
+  assert.match(run.path.note, /projection|no filed change/i);
+
+  const { raw, ...trace } = run;
+  const intact = await verifyTrace(JSON.parse(JSON.stringify(trace)));
+  assert.equal(intact.hashOk, true);
+
+  const edited = JSON.parse(JSON.stringify(trace));
+  edited.path.note = 'nothing to see';
+  const caught = await verifyTrace(edited);
+  assert.equal(caught.hashOk, false, 'the path is inside the hashed body');
+});
+
+test('the run pins the language layer out of the verdict, and records what it did', async () => {
+  const seen = [];
+  const run = await runRelease({
+    mission: mission(), airports, policy, operator: enabledOperator(), precedentModel: model, fetchImpl: makeFetch(), now: RUN_NOW,
+    narrate: async ({ verdict }) => ({ text: `HOLD. Carried [MEL_OPEN].`, source: 'llm', accepted: false, rejectedReason: 'test stub', model: 'stub', meta: { transport: 'POST', statuses: [200], cached: false } }),
+  });
+  assert.equal(run.verdict.level, 'HOLD');
+  assert.equal(run.narration.source, 'llm');
+  assert.equal(run.metrics.llmCalls, 1);
+  assert.equal(run.metrics.llmTransport, 'POST');
+  assert.ok(run.mission.intent === null, 'no intent metadata when the mission was set by hand');
 });

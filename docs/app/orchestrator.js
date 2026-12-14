@@ -14,6 +14,7 @@
 
 import { computeVerdict, canonicalJson, round } from './domain.js';
 import { Budget, Breakers, Toolbox } from './data-sources.js';
+import { planReleasePath } from './planner.js';
 import {
   weatherObsAgent, routeAgent, forecastAgent, runwayAgent, performanceAgent,
   fuelAgent, crewAgent, aircraftAgent, hazardAgent,
@@ -76,9 +77,18 @@ export async function runRelease({
   onEvent = () => {}, fetchImpl = globalThis.fetch, now = new Date(),
   taskTimeoutMs = 25000, concurrency = 4,
   narrate = null, timeZone = 'America/Los_Angeles',
+  cache = null, breakers = null,
 }) {
   const startedAt = Date.now();
-  const toolbox = new Toolbox({ fetchImpl, budget: new Budget({ maxCalls: 24, maxWallMs: 60000 }), breakers: new Breakers() });
+  // A Toolbox per run, but (when the caller passes them) a cache and a breaker panel shared
+  // across runs: pressing Run again inside the TTL should cost no network work, and the trace
+  // should say so instead of pretending the run was fresh.
+  const toolbox = new Toolbox({
+    fetchImpl,
+    budget: new Budget({ maxCalls: 24, maxWallMs: 60000 }),
+    breakers: breakers || new Breakers(),
+    cache: cache || new Map(),
+  });
   const aircraft = operator.aircraft.find((a) => a.tail === mission.tail) || operator.aircraft[0];
   const ctx = {
     mission,
@@ -91,6 +101,7 @@ export async function runRelease({
     tools: toolbox,
     results: {},
     precedentModel,
+    fetchImpl,
     formatLocal: (d) => {
       const p = new Intl.DateTimeFormat('en-CA', {
         timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -159,6 +170,13 @@ export async function runRelease({
   const findings = Object.values(ctx.results).flatMap((r) => r.findings || []);
   const verdict = computeVerdict(findings);
 
+  // The planner is deterministic and reads only this run: it plans the filed changes, record
+  // changes and waits that would move each finding, and is stored in the trace with the run.
+  const path = planReleasePath({
+    mission, airports, policy, operator, results: ctx.results, findings, verdict, now, timeZone,
+  });
+  onEvent({ type: 'path:done', path });
+
   let narration = null;
   if (narrate) {
     onEvent({ type: 'narration:start' });
@@ -167,7 +185,7 @@ export async function runRelease({
   }
 
   const body = {
-    schema: 'clearway.trace/1',
+    schema: 'clearway.trace/1.1',
     createdAt: new Date().toISOString(),
     mission: {
       origin: mission.origin,
@@ -179,6 +197,7 @@ export async function runRelease({
       crewId: mission.crewId,
       cargoLb: mission.cargoLb,
       fuelOnBoardGal: mission.fuelOnBoardGal,
+      intent: mission.intent ?? null,
     },
     policy: { version: policy.version, limits: policy.limits },
     aircraft: { tail: aircraft.tail, type: aircraft.type },
@@ -191,13 +210,17 @@ export async function runRelease({
     })),
     evidence: Object.fromEntries(Object.entries(ctx.results).map(([id, r]) => [id, (r.evidence || []).map((e) => ({ ...e, value: slim(e.value) }))])),
     verdict,
-    narration: narration ? { text: narration.text, source: narration.source, accepted: narration.accepted, rejectedReason: narration.rejectedReason ?? null, model: narration.model ?? null } : null,
+    path,
+    narration: narration ? { text: narration.text, source: narration.source, accepted: narration.accepted, rejectedReason: narration.rejectedReason ?? null, model: narration.model ?? null, meta: narration.meta ?? null } : null,
     metrics: {
       wallMs: Date.now() - startedAt,
       toolCalls: toolbox.calls.length,
       networkCalls: toolbox.calls.filter((c) => c.status !== 'cache').length,
       cacheHits: toolbox.calls.filter((c) => c.status === 'cache').length,
       agentsFailed: taskRecords.filter((t) => t.status === 'failed').length,
+      llmCalls: narration?.meta?.statuses?.filter((s) => s !== 'cache').length ?? 0,
+      llmTransport: narration?.meta?.transport ?? null,
+      llmCached: narration?.meta?.cached ?? false,
     },
   };
   body.hash = await sha256(canonicalJson(body));

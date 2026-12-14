@@ -3,6 +3,65 @@
 For **Zyrelyx Global AI Hackathon 2026** (deadline 2026-12-31 20:45 IST = 2027-01-01 00:15 KST).
 Entries are judged asynchronously 1–8 Jan 2027 on the published rubric.
 
+## Status — SUBMITTED (2026-12-12 17:10 KST), REVISED (2026-12-15)
+
+| Item | Value |
+| --- | --- |
+| Devpost state | **Submitted · 5/5 steps done** (manage `1346372`) |
+| Public project page | https://devpost.com/software/clearway-bfe0qg |
+| Revision | 2026-12-15: live app, README/architecture/PDF and the Devpost write-up updated with the release-path planner, the trace diff, the language-layer budget and the accessibility/security pass. See “What changed in this revision” below. |
+| Video demo link saved | https://youtu.be/bmZm85Yp3tM (YouTube, public — title "Clearway — a multi-agent release desk that can prove why a flight was cleared", channel JIN_) |
+| Video note | Recorded 2026-12-12 from the previous build. It shows the same flow end to end but predates the *Path to release* panel and the trace diff; the gallery screenshots and the write-up below show the current build. A refreshed walkthrough is the one remaining item for the entrant. |
+| Additional info | `Clearway-submission-attachments.zip` still attached ("Current File") |
+| Terms | Official Rules + Devpost ToS checked, then Submit project |
+| Editable until | 2026-12-31 10:15 EST = 2027-01-01 00:15 KST |
+| Screenshots | `screens/devpost-submitted-2026-12-12-1710.png` ("Project submitted!" banner + embedded video) · `screens/devpost-manage-submitted-2026-12-12-1710.png` (SUBMITTED · 5/5) · brief copy `browser/zyrelyx-submitted-2026-12-12.png` |
+| Board record | `contest-board/archive/entries.json` → **R26** |
+
+Judging 2027-01-01~01-08, results 2027-01-09. The project stays editable until the deadline, so a typo or a late screenshot can still be fixed there.
+
+## What changed in this revision (2026-12-15)
+
+The first submission was a correct desk. The revision is about the two things a judge cannot see in a
+correct desk: what it does when the answer is *no*, and what it does when the outside world is
+uncooperative.
+
+1. **Path to release (`docs/app/planner.js`).** A deterministic planner runs after the verdict and
+   returns the smallest set of moves that would remove each finding — a filed change sized from the
+   run's own arithmetic (“load 140 gal”, “cut cargo to 3,300 lb”, “depart 09:45 when the TAF clears”),
+   a record change, or a wait on a named source (“next KBFI observation in about 31 min”). Filed
+   moves have a button that applies them and re-runs the desk. The projection is labelled and stored
+   as `path.projection`, never as the verdict.
+2. **Trace diff (`docs/app/trace-diff.js`).** Paste a saved trace and compare it with the current run:
+   verdict change, findings added/removed, severity changes, mission fields that differ — computed in
+   the page from the two files.
+3. **The language layer has a budget.** The free endpoint allows about one reply per IP per 45 s and
+   answers 402 with `retry-after`. That is now honoured: cooldown, no request while cooling, a session
+   cache, a GET fallback that works (the endpoint 400s without the word `json` and 404s on a newline —
+   both found by probing, both covered by tests), and the narration's transport/latency/statuses stored
+   in the trace with `metrics.llmCalls`.
+4. **A tool cache that is actually shared between runs.** The README and the architecture doc claimed a
+   second press of Run would be served from cache; the code created a fresh `Toolbox` (and cache) per
+   run, so it never was. The cache and breaker panel are now owned by the page and handed to each run,
+   and a repeat run records `cacheHits: 8, networkCalls: 0` instead of eight suspiciously fast 200s.
+5. **The test suite is deterministic, and bigger.** Three tests failed the day after they were written
+   because the fixture mission files for 2026-12-12 and the run used the real clock, so `ETD_IN_PAST`
+   correctly fired. The desk clock is pinned (`RUN_NOW`); the suite is 57 tests, including the planner's
+   arithmetic, the trace diff, the rate-limit/cooldown/cache behaviour and the shared-cache property.
+   CI runs the suite and rebuilds the airport extract and precedent history to prove the shipped data
+   matches its generator.
+6. **Security and accessibility.** A strict `Content-Security-Policy` (self + the two data hosts, no
+   inline script, `object-src`/`base-uri`/`form-action` none), `referrer: no-referrer`; a real ARIA
+   tablist with arrow-key movement, `aria-live` verdict and briefing, a skip link, visible focus rings,
+   `prefers-reduced-motion`, a 390 px layout where the verdict comes first, and an ink colour raised
+   from 3.8:1 to 4.9:1 contrast.
+7. **A run in progress no longer shows the previous run's findings**, and waits are merged per station
+   so three missing fields read as one card naming three codes instead of three identical cards.
+8. **Docs and artifacts**: `docs/EXTENDING.md` (adapter/agent/policy/operator contract), updated
+   `ARCHITECTURE.md` (planner, language budget, trace 1.1), regenerated PDF, new gallery frames
+   (`08-path-to-release.png`, `09-path-applied.png`, `10-trace-diff.png`, refreshed `07-phone.png`),
+   a new sample trace with `path`, and a 1200×630 social card.
+
 ## Fields to paste into the Devpost form
 
 | Field | Value |
@@ -11,7 +70,7 @@ Entries are judged asynchronously 1–8 Jan 2027 on the published rubric.
 | Tagline / elevator pitch | A release desk for regional air cargo: ten agents read live weather, runways, performance, fuel, duty and airworthiness, an orchestrator joins their findings into one verdict, and every verdict carries a trace anyone can re-verify offline. |
 | "Try it out" link | https://jin010511.github.io/clearway/ |
 | GitHub repo | https://github.com/jin010511/clearway |
-| Video demo link | *(YouTube, public — upload pending; file: `demo/clearway-demo-1080p.mp4`, 2:50, 1080p, English narration + burned-in captions)* |
+| Video demo link | https://youtu.be/bmZm85Yp3tM — uploaded by the user, public (file: `demo/clearway-demo-1080p.mp4`, 2:50, 1080p, English narration + burned-in captions) |
 | Built with | JavaScript (ES modules, no framework, no build step), Node.js (test suite), HTML/CSS, NWS `api.weather.gov` (observations, TAF, alerts), OurAirports runway data, NOAA solar position, SHA-256 (WebCrypto), logistic regression trained in the browser, OpenAI-compatible language model endpoint (text.pollinations.ai), Playwright + ffmpeg + gTTS (demo video) |
 | Category / themes | Machine Learning/AI, Web |
 
@@ -49,7 +108,9 @@ Two learned components, neither of which may sign: a language model parses the d
 - **No framework, no build step.** The whole system is ES modules served from GitHub Pages. A judge can open the page, press Run, and read the same files they are watching.
 - **A tool layer with real failure handling.** Every outside read goes through one `Toolbox`: two-minute cache, 12 s abort, two retries with jitter on network errors, 429 and 5xx, a per-host circuit breaker that opens after five failures, and a hard budget of 24 calls / 60 s per run. Every attempt is recorded in the trace, so an outage shows up as evidence instead of a blank.
 - **An agent graph, not a prompt chain.** `TASKS` declares dependencies, `planLevels()` topologically sorts them, and four run concurrently per level. A task that throws becomes a `REVIEW` finding; the desk does not sign on partial evidence.
-- **Pure functions for the domain.** Wind resolution, density altitude, takeoff/landing scaling, fuel planning, solar position, TAF parsing and the verdict lattice are pure and unit tested — 34 tests with no network, including a real TAF text and published Seattle sunrise/sunset.
+- **Pure functions for the domain.** Wind resolution, density altitude, takeoff/landing scaling, fuel planning, solar position, TAF parsing and the verdict lattice are pure and unit tested — 57 tests with no network, including a real TAF text and published Seattle sunrise/sunset.
+- **A planner that cannot lie to the verdict.** The path is deterministic and network-free, so it is inside the hashed trace; its projection is a separate field, and the only way the verdict moves is another run. Waits are merged per station, so a missing wind and a missing visibility at one airport read as one wait, not two templated cards.
+- **A language layer with a budget.** The free endpoint answers 402 with `retry-after`; that becomes a cooldown, a session cache and a working GET fallback (it 400s without the word `json` and 404s on a newline — found by probing, covered by tests). Every attempt is counted in the trace, so “every outside read is recorded” includes the model.
 - **The trace as a product feature.** Canonical JSON with sorted keys, SHA-256 over the body, verdict recomputable from the findings. It is the artifact a dispatcher could attach to a release record.
 - **Demo video** recorded from the live site with Playwright, narrated with gTTS, captions burned in.
 
@@ -89,10 +150,10 @@ javascript, es-modules, nodejs, html, css, nws-api, ourairports, webcrypto, logi
 | --- | --- |
 | `demo/clearway-demo-1080p.mp4` | 1920×1080, 30 fps, 2 min 50 s, English narration, burned-in captions, recorded from the live site |
 | `demo/media/thumbnail-3x2.png` | 1300×867 Devpost thumbnail (uploaded) |
-| `demo/media/01-hold-findings.png` … `07-phone.png` | gallery screenshots from live runs (3 uploaded) |
+| `demo/media/01-hold-findings.png` … `07-phone.png`, `08-path-to-release.png`, `09-path-applied.png`, `10-trace-diff.png` | gallery screenshots from live runs (the first four uploaded with the original submission; the new frames show the path and the diff) |
 | `demo/media/Clearway-architecture-summary.pdf` | 3-page architecture & setup summary |
 | `demo/media/live-trace-sample.json` | a trace from a run against live NWS data, re-verifiable in the Trace tab |
-| `demo/media/test-run.log` | the 36-test run |
+| `demo/media/test-run.log` | the 57-test run (node --test, no network) |
 | `demo/media/Clearway-submission-attachments.zip` | the four files above plus README and docs, uploaded to Devpost "Additional info" |
 
 ## Notes for the submission
